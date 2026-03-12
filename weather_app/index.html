@@ -1,39 +1,177 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-<title>Weather App</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherPro - Real-time Weather</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e3c72">
 </head>
-
 <body>
+    <div class="container">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <h1 class="logo">🌤️ WeatherPro</h1>
+                <div class="nav-buttons">
+                    <button id="themeToggle" class="btn-icon" title="Toggle dark mode">🌙</button>
+                    <button id="settingsBtn" class="btn-icon" title="Settings">⚙️</button>
+                </div>
+            </div>
+        </nav>
 
-<div class="container">
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Settings</h2>
+                    <button id="closeModal" class="btn-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-group">
+                        <label>Temperature Unit:</label>
+                        <div class="toggle-group">
+                            <button id="celsiusBtn" class="unit-btn active">°C</button>
+                            <button id="fahrenheitBtn" class="unit-btn">°F</button>
+                        </div>
+                    </div>
+                    <div class="setting-group">
+                        <label for="languageSelect">Language:</label>
+                        <select id="languageSelect">
+                            <option value="en">English</option>
+                            <option value="es">Español</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                            <option value="hi">हिंदी</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label>
+                            <input type="checkbox" id="notificationsToggle">
+                            Enable Notifications
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-<h1>Weather App</h1>
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Section -->
+            <section class="search-section">
+                <div class="search-container">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        class="search-input" 
+                        placeholder="Search for a city..."
+                        autocomplete="off"
+                    >
+                    <button id="searchBtn" class="search-btn">🔍</button>
+                    <button id="geolocationBtn" class="geolocation-btn" title="Use my location">📍</button>
+                </div>
+                <ul id="suggestions" class="suggestions hidden"></ul>
+            </section>
 
-<input type="text" id="city" placeholder="Enter city">
+            <!-- Current Weather -->
+            <section id="currentWeatherSection" class="weather-section hidden">
+                <div class="current-weather">
+                    <div class="weather-header">
+                        <div class="location-info">
+                            <h2 id="cityName"></h2>
+                            <p id="date"></p>
+                        </div>
+                        <button id="favoriteBtn" class="favorite-btn">☆</button>
+                    </div>
 
-<button onclick="getWeather()">Get Weather</button>
+                    <div class="weather-main">
+                        <div class="temperature-section">
+                            <img id="weatherIcon" class="weather-icon" alt="Weather">
+                            <div class="temp-display">
+                                <span id="temperature" class="temperature"></span>
+                                <span class="unit">°C</span>
+                            </div>
+                        </div>
+                        <p id="weatherDescription" class="weather-description"></p>
+                    </div>
 
-<div class="weather-card">
+                    <!-- Weather Details -->
+                    <div class="weather-details">
+                        <div class="detail-card">
+                            <span class="detail-icon">💧</span>
+                            <span class="detail-label">Humidity</span>
+                            <span id="humidity" class="detail-value">-</span>
+                        </div>
+                        <div class="detail-card">
+                            <span class="detail-icon">💨</span>
+                            <span class="detail-label">Wind Speed</span>
+                            <span id="windSpeed" class="detail-value">-</span>
+                        </div>
+                        <div class="detail-card">
+                            <span class="detail-icon">🌡️</span>
+                            <span class="detail-label">Feels Like</span>
+                            <span id="feelsLike" class="detail-value">-</span>
+                        </div>
+                        <div class="detail-card">
+                            <span class="detail-icon">👁️</span>
+                            <span class="detail-label">Visibility</span>
+                            <span id="visibility" class="detail-value">-</span>
+                        </div>
+                        <div class="detail-card">
+                            <span class="detail-icon">🧭</span>
+                            <span class="detail-label">Pressure</span>
+                            <span id="pressure" class="detail-value">-</span>
+                        </div>
+                        <div class="detail-card">
+                            <span class="detail-icon">☀️</span>
+                            <span class="detail-label">UV Index</span>
+                            <span id="uvIndex" class="detail-value">-</span>
+                        </div>
+                    </div>
 
-<h2 id="cityName"></h2>
+                    <!-- Alerts -->
+                    <div id="alertsSection" class="alerts-section hidden">
+                        <h3>⚠️ Weather Alerts</h3>
+                        <div id="alertsList" class="alerts-list"></div>
+                    </div>
+                </div>
+            </section>
 
-<p id="date"></p>
+            <!-- Forecast -->
+            <section id="forecastSection" class="forecast-section hidden">
+                <h3>5-Day Forecast</h3>
+                <div id="forecastContainer" class="forecast-grid"></div>
+            </section>
 
-<img id="icon" src="">
+            <!-- Favorites -->
+            <section id="favoritesSection" class="favorites-section hidden">
+                <h3>⭐ Favorite Cities</h3>
+                <div id="favoritesList" class="favorites-grid"></div>
+            </section>
 
-<h3 id="temperature"></h3>
+            <!-- History -->
+            <section id="historySection" class="history-section hidden">
+                <h3>📊 Recent Searches</h3>
+                <div id="historyList" class="history-list"></div>
+            </section>
 
-<p id="description"></p>
+            <!-- Error -->
+            <div id="errorMessage" class="error-message hidden"></div>
 
-</div>
+            <!-- Loading -->
+            <div id="loadingSpinner" class="loading-spinner hidden">
+                <div class="spinner"></div>
+                <p>Loading weather data...</p>
+            </div>
+        </main>
 
-</div>
-
-<script src="script.js"></script>
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2026 WeatherPro | Powered by OpenWeatherMap API</p>
+        </footer>
+    </div>
+    <script src="app.js"></script>
 
 </body>
-
 </html>
